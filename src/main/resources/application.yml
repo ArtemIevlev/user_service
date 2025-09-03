@@ -1,0 +1,17 @@
+
+spring:
+  application:
+    name: user-service
+  jpa:
+    hibernate:
+      ddl-auto: none
+  security:
+    user:
+      password: 12345
+      name: admin
+  datasource:
+    url: jdbc:postgresql://localhost:5432/delivery
+    driver-class-name: org.postgresql.Driver
+    password: admin
+    username: admin
+

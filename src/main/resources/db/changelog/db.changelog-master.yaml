@@ -1,0 +1,151 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-schema
+      author: ievlev
+      changes:
+        - sql:
+            splitStatements: false
+            sql: CREATE SCHEMA IF NOT EXISTS user_service;
+  - changeSet:
+      id: 2-create-table_users
+      author: ievlev
+      changes:
+        - createTable:
+            tableName: users
+            schemaName: user_service
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: password
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: phone
+                  type: VARCHAR(20)
+
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: TIMESTAMP
+  - changeSet:
+      id: 3-create-roles-table
+      author: ievlev
+      changes:
+        - createTable:
+            tableName: roles
+            schemaName: user_service
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+                    unique: true
+
+  - changeSet:
+      id: 4-create-user-roles-table
+      author: ievlev
+      changes:
+        - createTable:
+            tableName: user_roles
+            schemaName: user_service
+            columns:
+              - column:
+                  name: user_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+
+        - addPrimaryKey:
+            columnNames: user_id, role_id
+            constraintName: pk_user_roles
+            tableName: user_roles
+            schemaName: user_service
+
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: user_id
+            referencedTableName: users
+            referencedColumnNames: id
+            constraintName: fk_user_roles_user
+            baseTableSchemaName: user_service
+            referencedTableSchemaName: user_service
+            onDelete: CASCADE
+
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: role_id
+            referencedTableName: roles
+            referencedColumnNames: id
+            constraintName: fk_user_roles_role
+            baseTableSchemaName: user_service
+            referencedTableSchemaName: user_service
+            onDelete: CASCADE
+  - changeSet:
+      id: 5-insert-user-roles
+      author: ievlev
+      changes:
+        - insert:
+            schemaName: user_service
+            tableName: roles
+            columns:
+              - column:
+                  name: id
+                  value: 4c790732-c60a-43b5-94ce-835334033b4a
+              - column:
+                  name: name
+                  value: ROLE_ADMIN
+        - insert:
+            tableName: roles
+            schemaName: user_service
+            columns:
+              - column:
+                  name: id
+                  value: 8e616f85-a827-455d-aa7f-e657bd26a1a8
+              - column:
+                  name: name
+                  value: ROLE_CUSTOMER
+        - insert:
+            tableName: roles
+            schemaName: user_service
+            columns:
+              - column:
+                  name: id
+                  value: 6235f470-58c8-4874-bfd4-f75a18efaa20
+              - column:
+                  name: name
+                  value: ROLE_CURIER
+
+
